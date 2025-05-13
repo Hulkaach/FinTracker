@@ -2,7 +2,11 @@ package com.skillbox.data.repository;
 
 import com.skillbox.data.model.Account;
 import java.util.List;
-
+/*
+Вам нужно самостоятельно
+реализовать эти интерфейсы и добавить необходимый функционал в абстрактные
+классы
+ */
 /**
  * Интерфейс для чтения аккаунтов (счетов) пользователей
  */

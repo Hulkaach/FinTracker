@@ -18,7 +18,7 @@ public interface Recurring {
     /**
      * Возвращает ближайшее дату / время последнего выполнения транзакции
      *
-     * @return дата следующего повторения транзакции.
+     * @return дата последнего повторения транзакции.
      */
     LocalDateTime getPreviousOccurrence(LocalDateTime dateTime);
 
