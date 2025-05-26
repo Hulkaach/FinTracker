@@ -30,8 +30,14 @@ public class Service implements TransactionService {
 
     @Override
     public Analytic calculateAnalytics(TransactionFilterDto transactionFilter, GroupOption groupOption, AggregateOption aggregateOption) {
-        if (transactionFilter == null || groupOption == null || aggregateOption == null) {
-            throw new IllegalArgumentException("Все параметры должны быть заданы");
+        if (transactionFilter == null) {
+            transactionFilter = new TransactionFilterDto();
+        }
+        if (groupOption == null) {
+            groupOption = GroupOption.NONE;
+        }
+        if (aggregateOption == null) {
+            aggregateOption = AggregateOption.CALCULATE_SUM;
         }
 
         List<Account> accountList = accountRepository.readAll();
@@ -45,43 +51,63 @@ public class Service implements TransactionService {
 
         Function<Transaction, String> groupingFunction = getGroupingFunction(groupOption, accountList);
 
-        Map<String, Object> data = switch (aggregateOption) {
-            case CALCULATE_SUM -> {
-                Map<String, BigDecimal> result = new HashMap<>();
-                for (Transaction transaction : filteredTransactions) {
-                    String key = groupingFunction.apply(transaction);
-                    BigDecimal sum = result.getOrDefault(key, BigDecimal.ZERO);
-                    result.put(key, sum.add(transaction.getSumTransaction()));
+        Map<String, Object> data;
+        if (groupOption == GroupOption.NONE) {
+            BigDecimal aggregatedValue = switch (aggregateOption) {
+                case CALCULATE_SUM -> filteredTransactions.stream()
+                        .map(Transaction::getSumTransaction)
+                        .reduce(BigDecimal.ZERO, BigDecimal::add);
+                case CALCULATE_AVERAGE -> {
+                    BigDecimal sum = filteredTransactions.stream()
+                            .map(Transaction::getSumTransaction)
+                            .reduce(BigDecimal.ZERO, BigDecimal::add);
+                    BigDecimal avg = sum.divide(BigDecimal.valueOf(filteredTransactions.size()), 2, RoundingMode.HALF_UP);
+                    yield avg;
                 }
-                yield new HashMap<>(result);
-            }
-            case CALCULATE_AVERAGE -> {
-                Map<String, BigDecimal> sums = new HashMap<>();
-                Map<String, Integer> counts = new HashMap<>();
-                for (Transaction transaction : filteredTransactions) {
-                    String key = groupingFunction.apply(transaction);
-                    sums.put(key, sums.getOrDefault(key, BigDecimal.ZERO).add(transaction.getSumTransaction()));
-                    counts.put(key, counts.getOrDefault(key, 0) + 1);
+                case CALCULATE_QUANTITY -> BigDecimal.valueOf(filteredTransactions.size());
+                default -> BigDecimal.ZERO;
+            };
+            data = Map.of("Общая сумма по всем транзакциям", aggregatedValue);
+        } else {
+            data = switch (aggregateOption) {
+                case CALCULATE_SUM -> {
+                    Map<String, BigDecimal> result = new HashMap<>();
+                    for (Transaction transaction : filteredTransactions) {
+                        String key = groupingFunction.apply(transaction);
+                        BigDecimal sum = result.getOrDefault(key, BigDecimal.ZERO);
+                        result.put(key, sum.add(transaction.getSumTransaction()));
+                    }
+                    yield new HashMap<>(result);
                 }
+                case CALCULATE_AVERAGE -> {
+                    Map<String, BigDecimal> sums = new HashMap<>();
+                    Map<String, Integer> counts = new HashMap<>();
+                    for (Transaction transaction : filteredTransactions) {
+                        String key = groupingFunction.apply(transaction);
+                        sums.put(key, sums.getOrDefault(key, BigDecimal.ZERO).add(transaction.getSumTransaction()));
+                        counts.put(key, counts.getOrDefault(key, 0) + 1);
+                    }
 
-                Map<String, Double> result = new HashMap<>();
-                for (String key : sums.keySet()) {
-                    BigDecimal total = sums.get(key);
-                    int count = counts.get(key);
-                    result.put(key, total.divide(BigDecimal.valueOf(count), 2, RoundingMode.HALF_UP).doubleValue());
+                    Map<String, Double> result = new HashMap<>();
+                    for (String key : sums.keySet()) {
+                        BigDecimal total = sums.get(key);
+                        int count = counts.get(key);
+                        result.put(key, total.divide(BigDecimal.valueOf(count), 2, RoundingMode.HALF_UP).doubleValue());
+                    }
+                    yield new HashMap<>(result);
                 }
-                yield new HashMap<>(result);
-            }
-            case CALCULATE_QUANTITY -> {
-                Map<String, Long> result = new HashMap<>();
-                for (Transaction transaction : filteredTransactions) {
-                    String key = groupingFunction.apply(transaction);
-                    result.put(key, result.getOrDefault(key, 0L) + 1);
+                case CALCULATE_QUANTITY -> {
+                    Map<String, Long> result = new HashMap<>();
+                    for (Transaction transaction : filteredTransactions) {
+                        String key = groupingFunction.apply(transaction);
+                        result.put(key, result.getOrDefault(key, 0L) + 1);
 
+                    }
+                    yield new HashMap<>(result);
                 }
-                yield new HashMap<>(result);
-            }
-        };
+                default -> Map.of();
+            };
+        }
 
         Analytic analytic = new Analytic();
         analytic.setDate(LocalDateTime.now());
@@ -148,8 +174,6 @@ public class Service implements TransactionService {
         if (stringBuilder.length() == 0) {
             return "нет фильтров";
         }
-
         return stringBuilder.toString();
     }
 }
-

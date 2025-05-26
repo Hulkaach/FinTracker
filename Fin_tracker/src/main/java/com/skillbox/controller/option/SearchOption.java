@@ -25,6 +25,6 @@ public enum SearchOption implements MenuOption {
 
     @Override
     public String getName() {
-        return this.name;
+        return name;
     }
 }

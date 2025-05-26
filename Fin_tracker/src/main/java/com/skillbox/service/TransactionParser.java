@@ -22,13 +22,13 @@ public class TransactionParser {
             while ((line = br.readLine()) != null) {
                 Transaction transaction = parseTransaction(line);
                 if (transaction == null) {
-                    System.err.println("Ошибка при чтении строки " + line);//todo сделать свой
+                    System.err.println("Ошибка при чтении строки " + line);
                 } else {
                     transactionList.add(transaction);
                 }
             }
         } catch (IOException ex) {
-            throw new RuntimeException("Ошибка при чтении файла " + ex);//todo сделать свой
+            throw new RuntimeException("Ошибка при чтении файла " + ex);
         }
         return transactionList;
     }

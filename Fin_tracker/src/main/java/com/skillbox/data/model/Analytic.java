@@ -7,7 +7,7 @@ import java.io.BufferedWriter;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.time.LocalDateTime;
-import java.util.List;
+import java.time.format.DateTimeFormatter;
 import java.util.Map;
 
 @Setter
@@ -15,7 +15,6 @@ import java.util.Map;
 /**
  * Класс, хранящий результаты расчета аналитики транзакций
  */
-// TODO: реализуйте класс для хранения аналитики
 public class Analytic {
     private LocalDateTime date;
     private String groupOption;
@@ -24,9 +23,10 @@ public class Analytic {
     private Map<String, Object> data;
 
     private String consoleView() {
+        DateTimeFormatter dtf = DateTimeFormatter.ofPattern("yyyy-MM-dd");
         StringBuilder stringBuilder = new StringBuilder();
         stringBuilder.append("===================================\n");
-        stringBuilder.append("Дата: ").append(date).append("\n");
+        stringBuilder.append("Дата: ").append(date.format(dtf)).append("\n");
         stringBuilder.append("Имя: ").append(groupOption).append(" (")
                 .append(aggregateOption).append(" )").append("\n");
         stringBuilder.append("Фильтр: ").append(filter).append("\n");

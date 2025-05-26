@@ -2,9 +2,6 @@ package com.skillbox.controller;
 
 import com.skillbox.controller.option.GroupOption;
 
-/*
-для выбора поля группировки транзакций
- */
 public class GroupMenuController extends AbstractMenuController<GroupOption> {
 
     public GroupMenuController() {

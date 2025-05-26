@@ -23,5 +23,4 @@ public interface MenuOption {
     default String toStringRepresentation() {
         return getOption() + " - " + getName();
     }
-
 }

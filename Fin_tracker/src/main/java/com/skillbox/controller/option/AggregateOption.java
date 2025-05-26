@@ -1,8 +1,6 @@
 package com.skillbox.controller.option;
 
-
 public enum AggregateOption implements MenuOption {
-    // TODO: исправьте реализацию перечисления для выбора полей группировки по образцу класса SearchOption
     CALCULATE_SUM("подсчёт суммы"),
     CALCULATE_AVERAGE("подсчёт среднего значения"),
     CALCULATE_QUANTITY("подсчёт количества");
@@ -24,6 +22,6 @@ public enum AggregateOption implements MenuOption {
 
     @Override
     public String getName() {
-        return this.name;
+        return name;
     }
 }

@@ -1,8 +1,6 @@
 package com.skillbox.controller.dto;
 
-import com.skillbox.data.model.Commentable;
-import com.skillbox.data.model.Recurring;
-import com.skillbox.data.model.Transaction;
+import com.skillbox.data.model.*;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -34,11 +32,11 @@ public class TransactionFilterDto {
      */
     private Predicate<Transaction> datePredicate() {
         return transaction -> {
-            LocalDateTime date = transaction.getTimeTransaction(); // TODO: здесь необходимо получить дату транзакции
+            LocalDateTime date = transaction.getTimeTransaction();
             LocalDateTime start = startDate == null ? null : startDate.atStartOfDay();
             LocalDateTime end = endDate == null ? null : endDate.atStartOfDay();
-            return (start == null || !date.isBefore(start)) &&
-                    (end == null || !date.isAfter(end))
+            return ((start == null || !date.isBefore(start)) &&
+                    (end == null || !date.isAfter(end)))
                     || (transaction instanceof Recurring && ((Recurring) transaction).isExecutedBetween(start, end));
         };
     }
@@ -51,14 +49,13 @@ public class TransactionFilterDto {
      * @return Предикат для фильтрации транзакций по комментарию.
      */
     private Predicate<Transaction> commentPredicate() {
-        // TODO: реализуйте метод, возвращающий предикат для фильтрации транзакций по комментарию
         if (comment == null || comment.isEmpty()) {
             return transaction -> true;
         }
         return transaction -> {
             if (transaction instanceof Commentable) {
                 List<String> comments = ((Commentable) transaction).getComments();
-                return comments.stream().anyMatch(comment -> comment.toLowerCase().contains(comment.toLowerCase()));
+                return comments.stream().anyMatch(com -> com.toLowerCase().contains(comment.toLowerCase()));
             }
             return false;
         };
@@ -70,10 +67,15 @@ public class TransactionFilterDto {
      * @return Предикат для фильтрации транзакций по диапазону суммы.
      */
     private Predicate<Transaction> amountPredicate() {
-        // TODO: реализуйте метод, возвращающий предикат для фильтрации транзакций по диапазону суммы
         return transaction -> {
-            return (minAmount == null || transaction.getSumTransaction().compareTo(minAmount) >= 0)
-                    && (maxAmount == null || transaction.getSumTransaction().compareTo(maxAmount) <= 0);
+            BigDecimal amount = transaction.getSumTransaction();
+            if (transaction instanceof Taxable) {
+                amount = ((Taxable) transaction).calculateTax();
+            } else if (transaction instanceof CurrencyConvertible) {
+                amount = ((CurrencyConvertible) transaction).convertToBaseCurrency(amount);
+            }
+            return (minAmount == null || amount.compareTo(minAmount) >= 0)
+                    && (maxAmount == null || amount.compareTo(maxAmount) <= 0);
         };
     }
 
@@ -83,7 +85,6 @@ public class TransactionFilterDto {
      * @return Предикат для фильтрации транзакций по категории.
      */
     private Predicate<Transaction> categoryPredicate() {
-        // TODO: реализуйте метод, возвращающий предикат для фильтрации транзакций по категории
         if (category == null || category.isEmpty()) {
             return transaction -> true;
         }

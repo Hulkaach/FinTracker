@@ -1,6 +1,5 @@
 package com.skillbox.controller.option;
 
-
 public enum MainMenuOption implements MenuOption {
     EXIT("выход из приложения"),
     SEARCH_CRITERIA("задать критерии поиска транзакций"),
@@ -19,7 +18,6 @@ public enum MainMenuOption implements MenuOption {
         return OptionUtils.of(MainMenuOption.class, option);
     }
 
-
     @Override
     public int getOption() {
         return ordinal();
@@ -27,6 +25,6 @@ public enum MainMenuOption implements MenuOption {
 
     @Override
     public String getName() {
-        return this.name;
+        return name;
     }
 }

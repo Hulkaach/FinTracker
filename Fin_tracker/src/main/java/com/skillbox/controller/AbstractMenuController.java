@@ -43,6 +43,7 @@ public abstract class AbstractMenuController<E extends Enum<E> & MenuOption> {
             System.out.print("Введите нужную опцию и нажмите Enter: ");
 
             option = scanner.nextInt();
+            scanner.nextLine();
             if (numOptions.contains(option)) {
                 break;
             }
@@ -64,5 +65,4 @@ public abstract class AbstractMenuController<E extends Enum<E> & MenuOption> {
                 .map(MenuOption::toStringRepresentation)
                 .collect(Collectors.joining(System.lineSeparator(), System.lineSeparator(), System.lineSeparator()));
     }
-
 }

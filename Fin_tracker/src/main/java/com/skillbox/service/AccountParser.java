@@ -12,7 +12,7 @@ import java.util.List;
 
 public class AccountParser {
     public List<Account> parse(String path) {
-        System.out.println("Path to file: " + path); //удалить после проверки
+        System.out.println("Path to file: " + path);
         List<Account> accountList = new ArrayList<>();
 
         try (BufferedReader br = new BufferedReader(new FileReader(path))) {
@@ -23,28 +23,24 @@ public class AccountParser {
                 }
                 String[] oneAccount = line.split(",");
 
-                System.out.println("Parsed account: " + line);//удалить после проверки
-                System.out.println("Account type: " + oneAccount[1]); //удалить после проверки// Выведет значения accountType
+                System.out.println("Parsed account: " + line);
+                System.out.println("Account type: " + oneAccount[1]);
 
 
                 if (oneAccount.length != 3) {
-                    System.err.println("Неверный формат строки аккаунта");
+                    System.err.println("Неверный формат строки аккаунта" + line);
                 }
 
                 int accountId = Integer.parseInt(oneAccount[0].trim());
-                int accountType = Integer.parseInt(oneAccount[1].trim());//это enum
+                int accountType = Integer.parseInt(oneAccount[1].trim());
                 int userId = Integer.parseInt(oneAccount[2].trim());
                 Account newAccount = new Account(accountId, AccountType.of(accountType), userId, BigDecimal.ZERO, new ArrayList<>());
 
                 accountList.add(newAccount);
             }
         } catch (IOException ex) {
-            throw new RuntimeException(ex);
+            throw new RuntimeException("Ошибка при чтении файла аккаунтов", ex);
         }
-
-
         return accountList;
     }
-
-
 }

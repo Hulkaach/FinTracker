@@ -8,7 +8,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-
 public class AccountService {
 
     public List<Account> linkTransactionsToAccount(List<Account> initialAccountList, List<Transaction> transactionList) {

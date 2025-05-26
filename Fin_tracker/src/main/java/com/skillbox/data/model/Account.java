@@ -9,7 +9,6 @@ import java.util.List;
 /**
  * Класс представляющий собой счет в банке
  */
-// TODO: Исправьте этот класс, он не должен быть абстрактным
 public class Account implements AccountInfo, BalanceOperations, AccountStatement {
     private int accountId;
     private AccountType accountType;
@@ -20,33 +19,31 @@ public class Account implements AccountInfo, BalanceOperations, AccountStatement
 
     @Override
     public int getAccountId() {
-        return this.accountId;
+        return accountId;
     }
 
     @Override
     public int getUserId() {
-        return this.userId;
+        return userId;
     }
 
     @Override
     public AccountType getAccountType() {
-        return this.accountType;
+        return accountType;
     }
 
     @Override
     public List<Transaction> getTransactions() {
-        return transactions; // List.of() - изначальный код
+        return transactions;
     }
 
     @Override
     public BigDecimal getBalance() {
-        return this.balance;
+        return balance;
     }
 
     @Override
     public void addTransaction(Transaction transaction) {
         this.transactions.add(transaction);
     }
-
-
 }

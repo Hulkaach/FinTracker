@@ -40,12 +40,10 @@ public class MainMenuController extends AbstractMenuController<MainMenuOption> {
                     transactionFilter = searchMenuController.getTransactionFilter();
                     break;
                 case GROUP_OPTION:
-                    // TODO: реализуйте класс контроллера выбора поля группировки
                     GroupMenuController groupMenuController = new GroupMenuController();
                     groupOption = groupMenuController.getGroupOption();
                     break;
                 case AGGREGATION_METHOD:
-                    // TODO: реализуйте класс контроллера выбора поля группировки
                     AggregateMenuController aggregateMenuController = new AggregateMenuController();
                     aggregateOption = aggregateMenuController.getAggregationOption();
                     break;
