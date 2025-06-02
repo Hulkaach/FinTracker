@@ -10,6 +10,7 @@ public enum SearchOption implements MenuOption {
 
     private final String name;
 
+
     SearchOption(String name) {
         this.name = name;
     }

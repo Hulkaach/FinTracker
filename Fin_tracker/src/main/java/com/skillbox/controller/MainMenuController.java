@@ -16,12 +16,16 @@ public class MainMenuController extends AbstractMenuController<MainMenuOption> {
     private final TransactionService transactionService;
     private final AnalyticRepository saver;
     private final SearchMenuController searchMenuController;
+    private final GroupMenuController groupMenuController;
+    private final AggregateMenuController aggregateMenuController;
 
     public MainMenuController(TransactionService transactionService, AnalyticRepository saver) {
         super(MainMenuOption.class, "Анализ финансов");
         this.transactionService = transactionService;
         this.saver = saver;
         this.searchMenuController = new SearchMenuController();
+        this.groupMenuController = new GroupMenuController();
+        this.aggregateMenuController = new AggregateMenuController();
     }
 
     public void start() {
@@ -40,11 +44,9 @@ public class MainMenuController extends AbstractMenuController<MainMenuOption> {
                     transactionFilter = searchMenuController.getTransactionFilter();
                     break;
                 case GROUP_OPTION:
-                    GroupMenuController groupMenuController = new GroupMenuController();
                     groupOption = groupMenuController.getGroupOption();
                     break;
                 case AGGREGATION_METHOD:
-                    AggregateMenuController aggregateMenuController = new AggregateMenuController();
                     aggregateOption = aggregateMenuController.getAggregationOption();
                     break;
                 case CALCULATE_ANALYTICS:
